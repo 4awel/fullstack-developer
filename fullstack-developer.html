@@ -1,0 +1,1168 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fullstack на TypeScript · Практикум</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:18px}body{margin:0;color:#182d39;background:#fbfaf6;font:17px/1.65 system-ui,sans-serif}
+aside{background:#122c36;color:white;position:fixed;inset:0 auto 0 0;width:310px;overflow:auto;padding:32px 19px}
+summary{cursor:pointer;padding:9px;font-weight:650}nav a{font-size:14px;line-height:1.45;display:flex;gap:12px;padding:8px;color:#dae7e8;text-decoration:none;border-radius:6px}nav a:hover,nav a.active{background:#224853;color:white}
+nav b,aside small{color:#7ee0c6}aside small{letter-spacing:.13em;font-weight:700;padding-left:9px}
+progress{display:block;width:94%;margin:12px 3%;accent-color:#58cbaf;height:7px}
+main{margin-left:310px;padding:60px 5vw 110px}section{max-width:825px;margin:auto}article{border-top:1px solid #c7d7d4;margin-top:55px;padding-top:16px}
+h1,h2,h3{line-height:1.17;letter-spacing:-.03em;text-wrap:balance}h1{font-size:clamp(38px,5vw,67px);margin:0 0 25px}h2{font-size:34px}h3{margin-top:37px;font-size:23px}
+a{color:#006d63}p,td,li{overflow-wrap:anywhere}li{margin:7px 0}ul,ol{padding-left:24px}
+blockquote,.done{background:#e2f2eb;padding:10px 20px;margin:26px 0;border-left:4px solid #008672;border-radius:4px}
+.done{cursor:pointer;display:block;font-weight:650}input{accent-color:#007f71;width:17px;height:17px;vertical-align:middle}
+code{font: .88em/1.55 ui-monospace,Menlo,monospace;background:#e6eeed;padding:.1em .3em;border-radius:4px}
+pre{overflow:auto;background:#122c36;color:#ecf9f4;padding:24px 20px 20px;border-radius:10px;font-size:16px}pre code{padding:0;background:none}
+.snippet{position:relative}.snippet pre{padding-top:46px}.snippet button{position:absolute;top:8px;right:9px}
+button{color:#cff6e9;border:1px solid #437079;background:#20444b;padding:6px 12px;border-radius:5px;cursor:pointer}
+.scroll{overflow:auto}table{border-collapse:collapse;font-size:15px;width:100%;min-width:460px}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #cad9d6}th{background:#e2efea}
+@media(max-width:900px){aside{width:auto;position:relative;padding:14px 18px}main{margin:0;padding:34px 5vw}h2{font-size:28px}body{font-size:16px}}
+@media print{aside,.snippet button,.done{display:none}main{margin:0;padding:0}article{break-before:page;border:0}body,table{font-size:11pt}pre,.snippet pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f3f4;color:#142630;font-size:9pt;padding:8pt}h2,h3{break-after:avoid}.scroll{overflow:visible}table{min-width:0}tr{break-inside:avoid}}
+</style>
+<aside><small>FULLSTACK / TYPESCRIPT</small><progress max="16" value="0"></progress><details open><summary>Главы <span></span></summary><nav><a href="#lesson-01"><b>01</b>Карта трёх проектов</a><a href="#lesson-02"><b>02</b>Локальный запуск без сюрпризов</a><a href="#lesson-03"><b>03</b>TypeScript, конфигурация и инструменты</a><a href="#lesson-04"><b>04</b>PostgreSQL и Prisma на примере подписок</a><a href="#lesson-05"><b>05</b>NestJS и границы ответственности</a><a href="#lesson-06"><b>06</b>REST от DTO до первой карточки</a><a href="#lesson-07"><b>07</b>HTTP, DNS и сессия в Redis</a><a href="#lesson-08"><b>08</b>React от рендера до первого экрана</a><a href="#lesson-09"><b>09</b>React и Next.js — загрузка, маршруты и Redux</a><a href="#lesson-10"><b>10</b>GraphQL — проектируем второй вход в каталог</a><a href="#lesson-11"><b>11</b>GraphQL в Nest и React</a><a href="#lesson-12"><b>12</b>Подписка на канал от кнопки до сокета</a><a href="#lesson-13"><b>13</b>Чат, Socket.IO и видеопоток</a><a href="#lesson-14"><b>14</b>Vue и Pinia на примере реферального кабинета</a><a href="#lesson-15"><b>15</b>Проверки, сборка и выпуск</a><a href="#lesson-16"><b>16</b>Итоговая работа — поиск категорий</a></nav></details></aside>
+<main><section><h1>Fullstack-разработка на TypeScript</h1>
+<p><strong>От первого запроса до прямого эфира</strong><br>Практикум по NestJS, PostgreSQL, React, Next.js и GraphQL · Дополнительный проект на Vue</p>
+<p>Открываем страницу канала, нажимаем «Подписаться» и видим новый счётчик. Через секунду ещё один зритель подписывается в соседней вкладке. Цифра снова меняется, хотя мы ничего не нажимали. Как браузер об этом узнал? Почему при двойном клике в базе одна запись? И почему после отписки счётчик иногда остаётся прежним?</p>
+<p>Разберём эти вопросы по коду стриминговой платформы. Для начала возьмём задачу поменьше — выведем список категорий. По дороге освоим SQL, проследим путь запроса через Nest и соберём работающий React-компонент. Потом сменим способ получения данных на GraphQL и посмотрим, что пришлось бы поменять.</p>
+<blockquote>
+<p><strong>Как читать.</strong> Пути отсчитываются от корня указанного приложения. «В проекте» описывает исходники. «Практика» и «Учебный пример» предлагают самостоятельную работу. GraphQL разобран как вариант развития REST API. В текущем сервере маршрут <code>/graphql</code> отсутствует.</p>
+</blockquote>
+<article id="lesson-01"><h2>01. Карта трёх проектов</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Обозначение</th>
+<th>Путь от папки «портфолио»</th>
+<th>Что открывать первым</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Сервер</td>
+<td><code>stream-service-server/stream-backend</code></td>
+<td><code>src/main.ts</code>, <code>src/setup-app.ts</code>, <code>src/core/core.module.ts</code></td>
+</tr>
+<tr>
+<td>React</td>
+<td><code>stream-service/stream-frontend</code></td>
+<td><code>app/layout.tsx</code>, <code>app/page.tsx</code>, <code>services/api/api.ts</code></td>
+</tr>
+<tr>
+<td>Vue</td>
+<td><code>refferal-program/refferal-project</code></td>
+<td><code>src/main.ts</code>, <code>src/router/router.ts</code>, <code>src/pages/DashBoard.vue</code></td>
+</tr>
+</tbody></table></div>
+<p>В зафиксированных зависимостях сервера — Nest 11 и Prisma 7. Клиент стриминга использует Next 16, React 19 и Redux Toolkit. Реферальный кабинет собран на Vue 3, Vite и Pinia. Это отдельный клиент со своим API. Бэкенда партнёрской программы в этих трёх каталогах нет.</p>
+<pre><code class="language-text">Браузер ── HTTP / JSON ──→ NestJS ── Prisma ──→ PostgreSQL
+    │                         └── сессии ───→ Redis
+    ├───── Socket.IO ←────→ события канала и чат
+    └───── HLS ←─────────── MediaMTX ←── RTMP ── OBS
+</code></pre>
+<p><strong>Приём для чтения чужого кода.</strong> Найди на экране кнопку. От обработчика перейди к хуку, затем к методу сервиса. Скопируй путь запроса и найди его в контроллере. Проследи, где принимается решение, кто читает базу и какие поля вернутся пользователю. Только после этого начинай менять код.</p>
+<p><strong>Первое упражнение.</strong> Найди <code>TagService.list</code>. Один вызов находится в <code>composables/useOnboarding.ts</code>, другой — в <code>components/pages/Settings/ChannelSection.tsx</code>. Как изменение типа <code>Tag</code> затронет эти два экрана? В конце главы 6 будет способ проверить ответ.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-02"><h2>02. Локальный запуск без сюрпризов</h2>
+<h3>Node.js, npm и три терминала</h3>
+<p>У каждого приложения свои <code>package.json</code> и <code>package-lock.json</code>. Проверяй версию Node по требованиям проекта и его инструментов. Команды дальше приведены для терминала macOS или Linux. Начни в каталоге нужного приложения.</p>
+<pre><code class="language-bash">node --version
+npm --version
+npm run
+</code></pre>
+<p>В свежей копии без установленных пакетов <code>npm ci</code> воспроизводит lock-файл и пересоздаёт <code>node_modules</code>. В уже настроенном рабочем каталоге ради чтения кода это лишнее. Авторские скрипты перед запуском смотри в <code>package.json</code>, включая <code>pre…</code> и <code>post…</code>.</p>
+<h3>Терминал 1 · сервер</h3>
+<ol>
+<li>Если локального <code>.env</code> ещё нет, скопируй <code>.env.example</code> в <code>.env</code>. Проверь значения для отдельной учебной среды. Не перезаписывай рабочий файл.</li>
+<li>Сверь <code>DATABASE_URL</code>, пользователя и имя БД с Compose. Здесь PostgreSQL проброшен как <code>5433:5432</code>. Nest на хосте подключается к <code>localhost:5433</code>, контейнер в той же сети — к <code>db:5432</code>.</li>
+<li>Проверь <code>REDIS_URL</code>, <code>APPLICATION_PORT</code> и <code>ALLOWED_ORIGINS</code>. Для клиента на порту 3000 укажи origin <code>http://localhost:3000</code> без пути. Локальные секреты должны быть отдельными от боевых.</li>
+<li>Открой <code>docker-compose.yml</code>. Для первого чтения каталога нужны PostgreSQL и Redis. Mailpit пригодится при регистрации. MinIO и MediaMTX добавим при работе с файлами и эфиром.</li>
+</ol>
+<pre><code class="language-bash">docker compose up -d db redis mailpit
+docker compose ps
+npm run db:generate
+npx prisma migrate status
+</code></pre>
+<p>Если база новая, статус покажет неприменённые миграции. Сначала убедись, что подключился именно к своей учебной БД. Если нужной БД нет, создай пустую локальную БД с именем из <code>DATABASE_URL</code>. Затем примени существующую историю и загрузи теги.</p>
+<pre><code class="language-bash">npx prisma migrate deploy
+SKIP_S3_SEED=true npm run db:seed
+npm run start
+</code></pre>
+<p>В <code>prisma/seed.ts</code> справочник обновляется по <code>slug</code>. Переменная <code>SKIP_S3_SEED</code> позволяет пройти первый урок без загрузки иллюстраций в MinIO. Для запуска с пересборкой есть <code>start:dev</code>. Сначала прочитай <code>scripts/dev-clean.sh</code> — перед этим режимом скрипт может завершить другой процесс, занимающий порт приложения. Здесь выбран обычный <code>start</code>.</p>
+<h3>Терминал 2 · React</h3>
+<p>Проверь <code>.env.local</code> по <code>.env.example</code>. Для локальной разработки укажи <code>NEXT_PUBLIC_API_URL=http://localhost:4000</code>. Публичные переменные попадают в клиентский код. Подключение к PostgreSQL, ключи провайдеров и секрет сессии принадлежат серверу.</p>
+<pre><code class="language-bash">npm run dev
+</code></pre>
+<p>Открой адрес, напечатанный Next. Если порт изменился, сверь его с <code>ALLOWED_ORIGINS</code>. В режиме разработки Swagger сервера доступен по пути <code>/api</code>. Сам каталог расположен по <code>/tags</code>, без префикса <code>/api</code>.</p>
+<h3>Терминал 3 · проверка</h3>
+<pre><code class="language-bash">curl -i &#39;http://localhost:4000/tags?kind=CATEGORY&amp;limit=2&#39;
+</code></pre>
+<p>Ожидаем HTTP 200 и JSON-массив длиной до двух элементов. Пустой массив означает, что запрос выполнен, но подходящих строк нет. Если видишь ошибку соединения, сначала проверь порт Nest. Если видишь 500, посмотри серверный журнал и проверь доступность БД. Если curl работает, а браузер показывает ошибку, переходи к главе 7.</p>
+<h3>Отдельно · Vue</h3>
+<p>В корне Vue-клиента есть <code>npm run dev</code> и <code>npm run dev-local</code>. Второй выбирает режим Vite <code>dev-local</code>. В <code>src/plugins/axios/instance.ts</code> читается <code>VITE_APP_SERVER_API</code>, резервный адрес — <code>http://localhost:3333/</code>. Прежде чем работать с данными, убедись, что выбран учебный API. Для урока 14 достаточно локального массива.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-03"><h2>03. TypeScript, конфигурация и инструменты</h2>
+<h3>Что проверяется до запуска</h3>
+<p>TypeScript проверяет, как мы используем значения. Браузер всё равно получает обычный JSON. Если API вернул строку вместо числа, запись <code>api.get&lt;Tag[]&gt;</code> сама по себе её не преобразует. Разницу удобно увидеть на переменных окружения.</p>
+<pre><code class="language-ts">const raw = &#39;false&#39;;
+console.log(Boolean(raw)); // true — непустая строка
+
+function parseFlag(value: string | undefined): boolean {
+  switch (value?.trim().toLowerCase()) {
+    case &#39;true&#39;: return true;
+    case &#39;false&#39;: return false;
+    default: throw new Error(&#39;Ожидалось true или false&#39;);
+  }
+}
+</code></pre>
+<p>В сервере открой <code>src/shared/utils/parse-boolean.util.ts</code> и <code>src/shared/utils/ms.util.ts</code>. Первая утилита разбирает флаги, вторая приводит длительность к <strong>миллисекундам</strong> для <code>cookie.maxAge</code>. Для двух минут ожидаем 120 000. При работе с другими API проверяй единицу времени отдельно.</p>
+<h3>Как читать tsconfig</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Настройка</th>
+<th>Вопрос к проекту</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>strict</code> и <code>strictNullChecks</code></td>
+<td>Можно ли вызвать метод у потенциального <code>null</code> без проверки?</td>
+</tr>
+<tr>
+<td><code>target</code></td>
+<td>Для какого уровня JavaScript генерируется код?</td>
+</tr>
+<tr>
+<td><code>module</code> и <code>moduleResolution</code></td>
+<td>Как будут найдены и загружены модули?</td>
+</tr>
+<tr>
+<td><code>paths</code></td>
+<td>Куда ведут <code>@services/*</code> и <code>@models/*</code>?</td>
+</tr>
+<tr>
+<td><code>noEmit</code></td>
+<td>Нужна ли сборка или только проверка типов?</td>
+</tr>
+</tbody></table></div>
+<p>Алиас должен понимать и инструмент запуска. Если редактор видит импорт, а Jest падает, сравни <code>tsconfig</code> с настройками разрешения модулей в тестах.</p>
+<h3>Prettier, Biome и ESLint</h3>
+<p>Форматер отвечает за вид кода, линтер ищет подозрительные конструкции, TypeScript проверяет типы. В React есть <code>.prettierrc.json</code> и <code>.prettierignore</code>, в Nest смотри <code>biome.json</code>. Серверные <code>npm run check</code> и <code>npm run lint</code> изменяют файлы. Для чтения проекта не запускай их как безобидную проверку.</p>
+<p><strong>Практика.</strong> Опиши состояние загрузки так, чтобы нельзя было показать одновременно успешный ответ и ошибку одного запроса.</p>
+<pre><code class="language-ts">type LoadState&lt;T&gt; =
+  | { status: &#39;loading&#39; }
+  | { status: &#39;error&#39;; message: string }
+  | { status: &#39;ready&#39;; data: T };
+</code></pre>
+<p>Пустой массив — вариант <code>ready</code>. Обрати внимание, как проверка <code>state.status === &#39;ready&#39;</code> открывает доступ к <code>state.data</code>. Это сужение типа.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-04"><h2>04. PostgreSQL и Prisma на примере подписок</h2>
+<h3>Сначала сформулируем правило</h3>
+<p>Пользователь может следить за несколькими каналами. У канала много зрителей. У каждой пары своя дата подписки. Где её хранить? Если положить дату в <code>User</code>, вторая подписка сотрёт первую. Если положить в <code>Channel</code>, у всех зрителей получится общая дата. Значит, дата — свойство связи.</p>
+<p>В <code>prisma/schema.prisma</code> есть две разные модели. <code>Follow</code> описывает отслеживание канала. <code>Subscription</code> живёт отдельно. В этом упражнении считаем только <code>Follow</code>.</p>
+<pre><code class="language-prisma">model Follow {
+  userId    String   @map(&quot;user_id&quot;)
+  channelId String   @map(&quot;channel_id&quot;)
+  createdAt DateTime @default(now()) @map(&quot;created_at&quot;)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@id([userId, channelId]) // нельзя подписаться дважды
+  @@index([channelId])
+  @@map(&quot;follows&quot;)
+}
+</code></pre>
+<ul>
+<li><code>@@id([userId, channelId])</code> запрещает две одинаковые пары даже при конкурентной записи.</li>
+<li><code>@@index([channelId])</code> полезен, когда известен только канал. Составной ключ начинается с пользователя.</li>
+<li><code>@map</code> и <code>@@map</code> связывают имена TypeScript с SQL. В базе пишем <code>follows.channel_id</code>.</li>
+<li><code>onDelete: Cascade</code> удаляет соответствующие связи при удалении родительской строки. Это решение о жизненном цикле данных.</li>
+</ul>
+<h3>Нормализация на пальцах</h3>
+<p>Представь одну строку <code>user_id, username, channel_id, channel_title, followed_at</code>. Для каждого нового канала повторяется имя пользователя. После переименования легко получить два разных имени у одного человека.</p>
+<ol>
+<li><strong>1НФ.</strong> В выбранной модели одна строка описывает одну связь. Список каналов через запятую не даёт проверить внешний ключ для каждого элемента.</li>
+<li><strong>2НФ.</strong> Имя зависит от одного <code>user_id</code>, заголовок — от одного <code>channel_id</code>. Выносим их в соответствующие таблицы. Дата остаётся у пары.</li>
+<li><strong>3НФ.</strong> Если у канала есть владелец, его почту получаем через владельца. Хранение текущей почты ещё и в канале создаёт второе место для обновления.</li>
+</ol>
+<p>Иногда отчёту нужна почта на дату события. Тогда исторический снимок означает другой факт. Сначала уточни смысл поля, затем проектируй таблицу.</p>
+<h3>Запрос, который не теряет пустые каналы</h3>
+<pre><code class="language-sql">SELECT c.id, u.username, COUNT(f.user_id) AS followers
+FROM channels AS c
+JOIN users AS u ON u.id = c.streamer_id
+LEFT JOIN follows AS f ON f.channel_id = c.id
+GROUP BY c.id, u.username
+ORDER BY followers DESC, c.id
+LIMIT 20;
+</code></pre>
+<p>Нарисуй три канала с 2, 1 и 0 подписчиков. <code>LEFT JOIN</code> оставит третьему каналу одну строку с <code>NULL</code> справа. <code>COUNT(*)</code> ошибочно даст 1. <code>COUNT(f.user_id)</code> пропустит <code>NULL</code> и вернёт 0.</p>
+<p><strong>Задача.</strong> Покажи все каналы, но посчитай только подписки за последние семь дней. Перенос условия в <code>WHERE</code> уберёт каналы без свежих подписок. Вот фрагмент соединения, сохраняющий их.</p>
+<pre><code class="language-sql">LEFT JOIN follows AS f
+  ON f.channel_id = c.id
+ AND f.created_at &gt;= CURRENT_TIMESTAMP - INTERVAL &#39;7 days&#39;
+</code></pre>
+<h3>Один последний канал на пользователя</h3>
+<pre><code class="language-sql">WITH ranked AS (
+  SELECT user_id, channel_id, created_at,
+         ROW_NUMBER() OVER (
+           PARTITION BY user_id
+           ORDER BY created_at DESC, channel_id
+         ) AS position
+  FROM follows
+)
+SELECT user_id, channel_id, created_at
+FROM ranked
+WHERE position = 1;
+</code></pre>
+<p><code>GROUP BY</code> сворачивает строки в группы. Оконная функция оставляет строки и добавляет им номер. Второй ключ сортировки делает выбор воспроизводимым при совпадении времени. Чтобы увидеть пользователей без подписок, начни с <code>users</code> и присоедини результат слева.</p>
+<h3>Как схема попадает в приложение</h3>
+<p>Цепочка сервера — <code>prisma.config.ts</code> → <code>prisma/schema.prisma</code> → <code>prisma/generated</code> → <code>src/core/prisma/prisma.service.ts</code>. CLI берёт URL из конфигурации, а сервис передаёт клиенту адаптер <code>PrismaPg</code>. Редактируй исходную схему, сгенерированный клиент пересобирается.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Действие</th>
+<th>Что меняется</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm run db:generate</code></td>
+<td>Код клиента Prisma</td>
+</tr>
+<tr>
+<td><code>npx prisma migrate dev --name add_field</code></td>
+<td>В учебной БД создаётся и применяется новая миграция, её SQL нужно проверить</td>
+</tr>
+<tr>
+<td><code>npx prisma migrate deploy</code></td>
+<td>Применяются подготовленные миграции</td>
+</tr>
+<tr>
+<td><code>npm run db:push</code></td>
+<td>Схема синхронизируется напрямую без новой истории миграций</td>
+</tr>
+<tr>
+<td><code>npm run db:studio</code></td>
+<td>Открывается интерфейс просмотра и редактирования данных</td>
+</tr>
+</tbody></table></div>
+<p>В Prisma обязательность задаётся типом без <code>?</code>. <code>String?</code> допускает <code>null</code>, <code>@unique</code> задаёт уникальность. Декоратора <code>@require</code> здесь нет.</p>
+<h3>ORM, SQL и документы</h3>
+<p>Prisma генерирует типизированный API доступа к данным. PostgreSQL выполняет запрос и обеспечивает ограничения. Для одного счётчика достаточно <code>prisma.follow.count({ where: { channelId } })</code>. Для отчёта сравни план SQL через <code>EXPLAIN</code>. <code>EXPLAIN ANALYZE</code> действительно выполняет запрос, поэтому для тренировки используй чтение на учебной базе.</p>
+<p>В MongoDB можно хранить небольшие вложенные настройки вместе с профилем. Список всех подписчиков популярного канала будет расти без фиксированного предела. Для такого отношения полезна отдельная коллекция или таблица. Выбор зависит от того, что читается целиком, как часто меняется и какие ограничения должна гарантировать БД.</p>
+<p><strong>Правило для SQL.</strong> Значения передавай параметрами. Для динамической сортировки сопоставляй допустимые варианты с заранее заданными выражениями. Имя колонки и значение фильтра занимают разные места в синтаксисе SQL.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-05"><h2>05. NestJS и границы ответственности</h2>
+<h3>Куда попадает запрос</h3>
+<p>В <code>src/main.ts</code> создаётся приложение из <code>CoreModule</code>. В <code>src/setup-app.ts</code> подключаются общие настройки, включая обработку cookie, валидацию, сессии, фильтр доменных ошибок и CORS. Вызов <code>setupApp</code> можно использовать и при создании тестового приложения.</p>
+<p>Для чтения тега маршрут короткий. Для изменения подписки появляются правила. Сравни два пути.</p>
+<pre><code class="language-text">GET /tags
+  TagController → IDataServices.tag → PrismaTagRepository → PostgreSQL
+  запись → PrismaTagMapper → Tag → TagTransformer → TagResponse
+
+POST /channel/:channelId/follow
+  SessionGuard → ChannelController → FollowUseCase
+  → IDataServices.follow → PrismaFollowRepository → PostgreSQL
+  → результат HTTP и, для новой связи, уведомление комнате
+</code></pre>
+<h3>Зачем нужен DI</h3>
+<p><code>IDataServices</code> здесь существует во время выполнения и служит токеном Nest. Обычный TypeScript-интерфейс после компиляции исчез бы. Привязка находится в <code>src/core/prisma/prisma-data-service.module.ts</code>.</p>
+<pre><code class="language-ts">import { Module } from &#39;@nestjs/common&#39;;
+import { IDataServices } from &#39;@/core/repositories/data-service.repository&#39;;
+import { PrismaDataServices } from &#39;@/core/prisma/prisma-data-service.service&#39;;
+
+@Module({
+	providers: [
+		{
+			provide: IDataServices,
+			useClass: PrismaDataServices,
+		},
+	],
+	exports: [
+		IDataServices,
+	],
+})
+export class PrismaDataServicesModule {}
+</code></pre>
+<p>Импортируя этот модуль, <code>TagModule</code> получает экспортированный токен. Контроллеру достаточно знать, что у <code>dataService.tag</code> есть метод <code>list</code>. В тесте тот же токен можно связать с объектом-заглушкой. Не путай <code>providers</code> (что модуль создаёт) и <code>exports</code> (что можно получить снаружи).</p>
+<p><strong>Где писать правило?</strong> Запрет подписываться на свой канал относится к сценарию. Ограничение количества строк запроса относится к DTO и к вызывающему коду. Условие <code>isVisible: true</code> для каталога реализовано в запросе репозитория. Список публичных полей задаёт трансформер. Если правила нужны в HTTP и в сокете, вызывай общий сценарий.</p>
+<p><strong>Проверка.</strong> Представь, что к подписке добавили уведомление по почте. Запрос Prisma не должен выбирать шаблон письма. Решение о том, когда уведомлять, принимает use case. Доставку можно поручить отдельному обработчику события.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-06"><h2>06. REST от DTO до первой карточки</h2>
+<p>Нужны только видимые категории игр и форматы эфира. Запросим две записи.</p>
+<pre><code class="language-http">GET /tags?kind=CATEGORY,FORMAT&amp;limit=2 HTTP/1.1
+Host: localhost:4000
+Accept: application/json
+</code></pre>
+<p>В <code>src/core/tag/tag.dto.ts</code> значение <code>kind</code> разделяют по запятой и проверяют каждый элемент. <code>limit</code> приходит строкой, <code>@Type(() =&gt; Number)</code> приводит его к числу. Допустимы целые от 1 до 200. Поисковая строка <code>search</code> ограничена 50 символами. Глобальный <code>ValidationPipe</code> включает <code>transform</code>, <code>whitelist</code> и <code>forbidNonWhitelisted</code>.</p>
+<h3>Контроллер и запрос</h3>
+<pre><code class="language-ts">@Controller(&quot;tags&quot;)
+@ApiTags(&quot;tags&quot;)
+export class TagController {
+  constructor(
+    @Inject(IDataServices) private readonly dataService: IDataServices,
+  ) {}
+
+  @ApiOkResponse({ type: [TagResponse] })
+  @Get()
+  async list(@Query() query: ListTagsQueryDto): Promise&lt;TagResponse[]&gt; {
+    const tags = await this.dataService.tag.list({
+      kinds: query.kind,
+      search: query.search?.trim() || undefined,
+      limit: query.limit ?? 100,
+    });
+    return tags.map(TagTransformer.toResponse);
+  }
+}
+</code></pre>
+<p>Обрати внимание на три похожих имени. HTTP принимает <code>kind</code>, репозиторий получает <code>kinds</code>, у записи БД снова <code>kind</code>. Если перепутаешь их при рефакторинге, фильтр может перестать работать.</p>
+<pre><code class="language-ts">async list(query: ListTagsQuery): Promise&lt;Tag[]&gt; {
+  const rows = await this.prisma.tag.findMany({
+    where: {
+      isVisible: true,
+      kind: query.kinds ? { in: query.kinds } : undefined,
+      title: query.search
+        ? { contains: query.search, mode: &quot;insensitive&quot; }
+        : undefined,
+    },
+    orderBy: [{ viewersCount: &quot;desc&quot; }, { title: &quot;asc&quot; }],
+    take: query.limit,
+  });
+  return rows.map(PrismaTagMapper.toEntity);
+}
+</code></pre>
+<p>Фильтрация и сортировка идут до <code>take</code>. Вообрази, что мы сначала загрузили 100 любых тегов, а потом в браузере отфильтровали категории. Все нужные теги могли остаться на второй странице. Это отличие поиска в загруженном списке от поиска по каталогу.</p>
+<h3>Что получает React</h3>
+<pre><code class="language-ts">public static toResponse(tag: Tag): TagResponse {
+  return {
+    id: tag.id,
+    slug: tag.slug,
+    title: tag.title,
+    kind: tag.kind,
+    group: tag.group,
+    isMature: tag.isMature,
+    viewersCount: tag.viewersCount,
+    imageUrl: tag.imageUrl,
+  };
+}
+</code></pre>
+<p>На клиенте сравни результат с <code>models/tag.ts</code>. Параметр <code>imageUrl</code> допускает <code>null</code>, значит, карточке нужен запасной вариант без картинки. <code>isVisible</code> и <code>externalId</code> в этом ответе отсутствуют. Отдельный тип <code>CategoryStats</code> добавляет статистику, которую возвращает <code>GET /browse/categories</code>.</p>
+<pre><code class="language-ts">import { api } from &#39;@services/api/api&#39;;
+import type { Tag, TagKind } from &#39;@models/tag&#39;;
+
+export const TagService = {
+    list: async (kinds: TagKind[]): Promise&lt;Tag[]&gt; =&gt;
+        (await api.get&lt;Tag[]&gt;(&#39;/tags&#39;, { params: { kind: kinds.join(&#39;,&#39;), limit: 200 } })).data,
+};
+</code></pre>
+<p>В <code>services/api/api.ts</code> общий Axios-клиент задаёт <code>baseURL</code>, <code>withCredentials</code> и преобразование ошибок в <code>ApiError</code>. В клиенте <code>TagService.list</code> зафиксирован лимит 200 и нет параметра поиска. Серверный <code>search</code> доступен, но для его использования понадобится расширить клиентский метод.</p>
+<p><strong>Практика с ожидаемыми ответами.</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Запрос</th>
+<th>Что должно произойти</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GET /tags?kind=CATEGORY&amp;limit=1</code></td>
+<td>Массив из нуля или одной категории</td>
+</tr>
+<tr>
+<td><code>GET /tags?kind=FORMAT,CATEGORY</code></td>
+<td>Каждый элемент относится к одному из двух видов</td>
+</tr>
+<tr>
+<td><code>GET /tags?limit=201</code></td>
+<td>HTTP 400 до чтения репозитория</td>
+</tr>
+<tr>
+<td><code>GET /tags?search=</code></td>
+<td>Пустая строка не ограничивает поиск</td>
+</tr>
+</tbody></table></div>
+<p>Ответ к заданию из главы 1. Если <code>imageUrl</code> теперь может быть <code>null</code>, нужно проверить DTO, трансформер, клиентскую модель и оба места отображения тега. Наличие поля и разрешённое значение <code>null</code> — разные условия контракта.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-07"><h2>07. HTTP, DNS и сессия в Redis</h2>
+<h3>Путь запроса на реальном домене</h3>
+<p>Пусть страница расположена на <code>app.example.org</code>, а API — на <code>api.example.org</code>. DNS помогает получить адрес точки входа. Для HTTPS через HTTP/2 клиент обычно устанавливает TCP-соединение и согласует TLS. HTTP/3 использует QUIC поверх UDP. Повторный запрос может использовать готовое соединение, а DNS-ответ может быть в кеше.</p>
+<p>CDN может отдать статический файл рядом с пользователем. Для динамического ответа запрос часто идёт через обратный прокси к Nest. Локально на <code>localhost</code> часть этих звеньев отсутствует. Сравни, что в Network относится к загрузке JavaScript, что к API и что к плееру.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Информация</th>
+<th>Где искать</th>
+<th>Вопрос</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Origin</code></td>
+<td>Заголовки запроса</td>
+<td>С какого origin пришёл браузерный запрос?</td>
+</tr>
+<tr>
+<td><code>Content-Type</code></td>
+<td>Запрос или ответ</td>
+<td>Как разобрать тело?</td>
+</tr>
+<tr>
+<td><code>Set-Cookie</code></td>
+<td>Ответ сервера в DevTools</td>
+<td>Какие параметры хранения предложены браузеру?</td>
+</tr>
+<tr>
+<td><code>Cookie</code></td>
+<td>Следующий подходящий запрос</td>
+<td>Отправил ли браузер cookie автоматически?</td>
+</tr>
+<tr>
+<td><code>Cache-Control</code></td>
+<td>Ответ</td>
+<td>Можно ли переиспользовать представление?</td>
+</tr>
+<tr>
+<td><code>ETag</code> и <code>If-None-Match</code></td>
+<td>Ответ и следующий запрос</td>
+<td>Изменилась ли версия ресурса?</td>
+</tr>
+</tbody></table></div>
+<h3>Вход от формы до профиля</h3>
+<ol>
+<li><code>composables/useLogin.ts</code> хранит режим формы и этап <code>credentials</code> или <code>verify</code>. Действия пользователя передаются в <code>store/slices/user.slice.ts</code>.</li>
+<li><code>services/auth.service.ts</code> вызывает <code>POST /auth/register</code>, затем <code>POST /auth/verify</code> для регистрации. У существующего пользователя другой путь — <code>POST /auth/login</code>.</li>
+<li>После успешной проверки сервер создаёт сессию. Открой <code>src/core/auth/session.util.ts</code>.</li>
+</ol>
+<pre><code class="language-ts">export const startSession = async (
+  req: Request,
+  userId: string,
+): Promise&lt;void&gt; =&gt; {
+  await promisify((done) =&gt; req.session.regenerate(done));
+
+  req.session.userId = userId;
+
+  await promisify((done) =&gt; req.session.save(done));
+};
+</code></pre>
+<ol start="4">
+<li><code>src/core/auth/session.middleware.ts</code> связывает <code>express-session</code> с <code>RedisStore</code>. В браузере хранится cookie с идентификатором сессии. Серверная запись содержит <code>userId</code>.</li>
+<li>Следующий <code>GET /user/me</code> восстанавливает текущего пользователя. При выходе через <code>POST /auth/logout</code> сервер завершает сессию и очищает cookie. Клиенту также нужно убрать персональное состояние из интерфейса.</li>
+</ol>
+<h3>Почему localhost:3000 и localhost:4000 отличаются</h3>
+<p>Origin включает схему, хост и порт. Разные порты дают разные origin. Браузеру для чтения ответа с учётными данными нужны согласованные настройки CORS на сервере и <code>withCredentials</code> у клиента. Понятие site для SameSite устроено иначе. Два порта на одном <code>http://localhost</code> сами по себе не делают запрос cross-site.</p>
+<p><code>HttpOnly</code> ограничивает чтение cookie из JavaScript. <code>Secure</code> требует защищённой передачи с учётом правил браузера для localhost. <code>SameSite</code> участвует в решении об отправке cookie между сайтами. У cookie с <code>SameSite=None</code> должен быть <code>Secure</code>. Браузер может дополнительно ограничивать сторонние cookie. Для изменяющих операций с cookie-аутентификацией отдельно проектируй защиту от CSRF. CORS не заменяет проверку прав.</p>
+<p><strong>Практика.</strong> На локальной регистрации открой Network и составь таблицу «метод, путь, статус, длительность». Содержимое cookie, пароли и коды в заметки не переноси. Объясни, почему после перезагрузки React теряет локальный <code>useState</code>, но пользователь остаётся авторизованным.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-08"><h2>08. React от рендера до первого экрана</h2>
+<p>Начнём с одной кнопки. Нужно выбрать несколько интересов и подсветить выбранные. Где хранить состояние? Если каждая карточка знает лишь про себя, родителю сложно сохранить все интересы одной операцией. Поднимем список выбранных идентификаторов к общему родителю.</p>
+<h3>Компоненты, props и состояние</h3>
+<p>Учебный компонент для клиентской части Next. Для тренировки можно поместить его в <code>components/pages/Onboarding/TagPicker.tsx</code> в своей учебной копии. Он не меняет данные на сервере.</p>
+<pre><code class="language-tsx">&#39;use client&#39;;
+
+import { useState } from &#39;react&#39;;
+import type { Tag } from &#39;@models/tag&#39;;
+
+type Props = {
+  tags: Tag[];
+  initialIds: string[];
+  onSave: (ids: string[]) =&gt; Promise&lt;void&gt;;
+};
+
+export function TagPicker({ tags, initialIds, onSave }: Props) {
+  const [ids, setIds] = useState(() =&gt; [...initialIds]);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState&lt;string | null&gt;(null);
+
+  function toggle(id: string) {
+    setIds(previous =&gt; previous.includes(id)
+      ? previous.filter(item =&gt; item !== id)
+      : [...previous, id]);
+  }
+
+  async function save() {
+    if (pending) return;
+    setPending(true);
+    setError(null);
+    try {
+      await onSave(ids);
+    } catch {
+      setError(&#39;Не удалось сохранить интересы. Попробуйте ещё раз.&#39;);
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    &lt;section aria-label=&quot;Интересы&quot;&gt;
+      &lt;p&gt;Выбрано {ids.length}&lt;/p&gt;
+      {tags.map(tag =&gt; (
+        &lt;button key={tag.id} type=&quot;button&quot; disabled={pending}
+          aria-pressed={ids.includes(tag.id)} onClick={() =&gt; toggle(tag.id)}&gt;
+          {tag.title}
+        &lt;/button&gt;
+      ))}
+      &lt;button type=&quot;button&quot; disabled={pending} onClick={save}&gt;
+        {pending ? &#39;Сохраняем…&#39; : &#39;Сохранить&#39;}
+      &lt;/button&gt;
+      {error &amp;&amp; &lt;p role=&quot;alert&quot;&gt;{error}&lt;/p&gt;}
+    &lt;/section&gt;
+  );
+}
+</code></pre>
+<p><strong>Разбери один клик.</strong> Функция <code>toggle</code> получает id. Обновление от предыдущего состояния создаёт новый массив. React вызывает компонент снова. Значение <code>ids.length</code> меняется прямо при рендере. Отдельный <code>useEffect</code> для счётчика создал бы лишнее состояние, которое пришлось бы синхронизировать.</p>
+<ul>
+<li><code>props</code> — входные данные компонента. Родитель владеет загрузкой, дочерний компонент — черновиком выбора.</li>
+<li><code>key={tag.id}</code> сохраняет идентичность соседних кнопок при перестановке. Индекс массива такой гарантии не даёт.</li>
+<li><code>initialIds</code> читаются при первом монтировании. Если интересы приходят позже, смонтируй форму после загрузки. При смене пользователя осознанно сбрось форму через <code>key={userId}</code>.</li>
+<li><code>onSave</code> передаётся от клиентского родителя. Обычный callback не пересылается из Server Component через сетевую границу.</li>
+<li><code>aria-pressed</code> сообщает выбранное состояние без привязки к цвету.</li>
+</ul>
+<p><strong>Мини-задача.</strong> После выбора трёх тегов запрети добавлять четвёртый, но оставь возможность снять выбор. Условие блокировки карточки — <code>pending || (ids.length &gt;= 3 &amp;&amp; !ids.includes(tag.id))</code>. Это учебное ограничение, в действующем API его нельзя предполагать.</p>
+<h3>Рендер, событие или эффект?</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Что требуется</th>
+<th>Где выполнить</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Показать выбранные теги</td>
+<td>Вычислить при рендере</td>
+</tr>
+<tr>
+<td>Сохранить выбор по кнопке</td>
+<td>Обработчик события</td>
+</tr>
+<tr>
+<td>Реагировать на смену канала подключением к комнате</td>
+<td><code>useEffect</code> с очисткой</td>
+</tr>
+<tr>
+<td>Удерживать ссылку на элемент video</td>
+<td><code>useRef</code></td>
+</tr>
+<tr>
+<td>Поделиться состоянием профиля между маршрутами</td>
+<td>Существующий Redux store</td>
+</tr>
+</tbody></table></div>
+<p>Хуки вызываются на верхнем уровне компонента или собственного хука. Сохраняй одинаковый порядок вызовов между рендерами. Если часть UI условная, часто проще вынести её в отдельный компонент.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-09"><h2>09. React и Next.js — загрузка, маршруты и Redux</h2>
+<h3>Страница и клиентская граница</h3>
+<p>В <code>app/[username]/page.tsx</code> параметр динамического маршрута приходит как Promise. В текущей версии проекта маршрут выглядит так.</p>
+<pre><code class="language-tsx">import { ChannelPage } from &#39;@page-ui/Channel/ChannelPage&#39;;
+import type { ReactNode } from &#39;react&#39;;
+
+interface ChannelRouteProps {
+    params: Promise&lt;{ username: string }&gt;;
+}
+
+/**
+ * /&lt;username&gt; — страница канала. Статические маршруты (/settings, /login...)
+ * Next проверяет раньше динамического, а сервер не даёт занять такие имена.
+ */
+const ChannelRoute = async ({ params }: ChannelRouteProps): Promise&lt;ReactNode&gt; =&gt; {
+    const { username } = await params;
+    return &lt;ChannelPage key={username} username={decodeURIComponent(username)} /&gt;;
+};
+
+export default ChannelRoute;
+</code></pre>
+<p>При переходе на другой канал меняется <code>key</code>. React создаёт новый экземпляр <code>ChannelPage</code> с чистым локальным состоянием. Общий Redux store выше страницы при этом может жить дальше. Для состояния канала в нём нужна отдельная обработка смены комнаты.</p>
+<p>В App Router страницы и layout по умолчанию серверные. Компонентам с обработчиками, состоянием и браузерными API нужна клиентская граница <code>&#39;use client&#39;</code>. Оставляй её у интерактивной части экрана. Загрузка публичных данных на сервере возможна, однако текущий браузерный Axios-клиент с <code>withCredentials</code> сам не переносит cookie посетителя в серверный запрос Next.</p>
+<h3>Собираем экран с реальным TagService</h3>
+<p>Учебный маршрут <code>app/learn-tags/page.tsx</code> можно добавить в своей копии React-проекта. Он использует существующий хук <code>useFetch</code>. Локальный фильтр работает только по полученным 200 категориям.</p>
+<pre><code class="language-tsx">&#39;use client&#39;;
+
+import { useState } from &#39;react&#39;;
+import { useFetch } from &#39;@composables/useFetch&#39;;
+import { TagService } from &#39;@services/tag.service&#39;;
+
+export default function LearnTagsPage() {
+  const [query, setQuery] = useState(&#39;&#39;);
+  const { data, isLoading, error, reload } = useFetch(
+    &#39;tags:CATEGORY&#39;, () =&gt; TagService.list([&#39;CATEGORY&#39;])
+  );
+
+  if (isLoading) return &lt;p role=&quot;status&quot;&gt;Загружаем категории…&lt;/p&gt;;
+  if (error !== null) return (
+    &lt;div role=&quot;alert&quot;&gt;{error} &lt;button onClick={reload}&gt;Повторить&lt;/button&gt;&lt;/div&gt;
+  );
+  if (!data?.length) return &lt;p&gt;В каталоге пока нет категорий.&lt;/p&gt;;
+
+  const term = query.trim().toLowerCase();
+  const shown = data.filter(tag =&gt; tag.title.toLowerCase().includes(term));
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Категории&lt;/h1&gt;
+      &lt;label&gt;Поиск &lt;input value={query}
+        onChange={event =&gt; setQuery(event.target.value)} /&gt;&lt;/label&gt;
+      {shown.length === 0 &amp;&amp; &lt;p&gt;По вашему запросу ничего нет.&lt;/p&gt;}
+      &lt;ul&gt;{shown.map(tag =&gt; &lt;li key={tag.id}&gt;{tag.title}&lt;/li&gt;)}&lt;/ul&gt;
+    &lt;/main&gt;
+  );
+}
+</code></pre>
+<p><strong>Проверь себя.</strong> Введи три буквы. Сколько дополнительных HTTP-запросов появится? Ноль, потому что фильтрация локальная. Что делать, если искомая категория на позиции 201? Расширить <code>TagService.list</code> и включить поисковую строку в ключ запроса. Для серверного поиска стоит также задерживать отправку во время быстрого ввода.</p>
+<h3>Гонка двух ответов</h3>
+<p>Пусть запрос A ушёл в 00 мс и вернулся в 700 мс. Запрос B ушёл в 100 мс и вернулся в 250 мс. Без защиты экран сначала покажет B, а потом вернётся к A. В <code>composables/useFetch.ts</code> результат привязан к ключу, очистка предыдущего эффекта выставляет флаг отмены. Старый ответ не обновит состояние. Флаг не прерывает сетевой обмен. Для отмены самого запроса нужно передать поддерживаемый клиентом <code>AbortSignal</code>.</p>
+<p>В <code>useOnboarding.ts</code> одновременно запрашиваются все теги и интересы пользователя через <code>Promise.all</code>. Список интересов даёт начальные <code>selectedIds</code>. Если одна операция завершится ошибкой, общий результат не будет готов. Решение, показывать ли частичный экран, зависит от продукта. Для формы редактирования пустой выбор вместо недоступных интересов может привести к случайной потере выбора.</p>
+<h3>Когда использовать Redux</h3>
+<p>Открой <code>store/hooks.ts</code>, <code>store/slices/user.slice.ts</code> и <code>composables/useLogin.ts</code>. Значение поля пароля нужно одной форме. Сведения о вошедшем пользователе нужны шапке, странице и чату. Сохраняй пароль в пределах формы, а профиль читай через типизированный селектор. Внешнее действие можно выполнить в thunk, а переходы состояния описать для <code>pending</code>, <code>fulfilled</code> и <code>rejected</code>.</p>
+<p><strong>Практика.</strong> Нарисуй четыре состояния списка — идёт загрузка, ошибка, пустой ответ, есть данные. Добавь пятое — данные есть, но локальный фильтр ничего не нашёл. Укажи, в каком состоянии пользователю нужна кнопка «Повторить», а в каком — «Очистить фильтр».</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-10"><h2>10. GraphQL — проектируем второй вход в каталог</h2>
+<p>В раннем варианте проекта планировалась связка Nest + Apollo. В текущем сервере применяются REST и Swagger. Эту главу можно пройти на бумаге. Все операции ниже относятся к <strong>учебной схеме</strong>. Они не требуют изменений в трёх проектах.</p>
+<h3>От экрана к схеме</h3>
+<p>В главе 9 карточка использовала только <code>id</code> и <code>title</code>. REST вернул ещё шесть полей. GraphQL позволяет клиенту выбрать нужные поля из опубликованной схемы. Составим минимальный контракт для каталога и подписки на канал.</p>
+<pre><code class="language-graphql">enum TagKind {
+  CATEGORY
+  GAME_MODE
+  FORMAT
+  MOOD
+  LANGUAGE
+  CONTENT
+}
+
+type Tag {
+  id: ID!
+  title: String!
+  kind: TagKind!
+  imageUrl: String
+}
+
+type FollowState {
+  isFollowing: Boolean!
+  followersCount: Int!
+}
+
+input FollowInput {
+  channelId: ID!
+}
+
+type Query {
+  tags(kinds: [TagKind!]!, limit: Int! = 20): [Tag!]!
+}
+
+type Mutation {
+  follow(input: FollowInput!): FollowState!
+}
+</code></pre>
+<p><code>ID</code> представляет идентификатор. Формат UUID проверяем отдельно. <code>String</code> допускает <code>null</code>, <code>String!</code> требует значение. Для <code>[Tag!]!</code> допустим пустой массив, недопустимы <code>null</code> вместо массива и <code>null</code> внутри него. Список видов тоже может быть пустым по правилам схемы. Для упражнения договоримся отклонять его на сервере.</p>
+<h3>Запрос, переменные и результат</h3>
+<pre><code class="language-graphql">query Catalog($kinds: [TagKind!]!, $limit: Int! = 20) {
+  items: tags(kinds: $kinds, limit: $limit) {
+    ...TagCard
+  }
+}
+
+fragment TagCard on Tag {
+  id
+  title
+}
+</code></pre>
+<p>Переменные передаются отдельным JSON-объектом.</p>
+<pre><code class="language-json">{ &quot;kinds&quot;: [&quot;CATEGORY&quot;], &quot;limit&quot;: 2 }
+</code></pre>
+<p>Пример ответа на учебных данных.</p>
+<pre><code class="language-json">{
+  &quot;data&quot;: {
+    &quot;items&quot;: [
+      { &quot;id&quot;: &quot;cat-1&quot;, &quot;title&quot;: &quot;Музыка&quot; },
+      { &quot;id&quot;: &quot;cat-2&quot;, &quot;title&quot;: &quot;Общение&quot; }
+    ]
+  }
+}
+</code></pre>
+<p><code>Catalog</code> — имя операции для диагностики. <code>items</code> — псевдоним поля в ответе. <code>TagCard</code> — повторно используемый фрагмент. Добавь <code>imageUrl</code> во фрагмент. Если у тега нет картинки, ожидай поле со значением <code>null</code>. До изменения фрагмента ключа в ответе нет вообще.</p>
+<h3>Mutation и Subscription</h3>
+<pre><code class="language-graphql">mutation FollowChannel($input: FollowInput!) {
+  follow(input: $input) {
+    isFollowing
+    followersCount
+  }
+}
+</code></pre>
+<pre><code class="language-json">{ &quot;input&quot;: { &quot;channelId&quot;: &quot;c0c95e9a-7aa4-473e-9f52-17a930cb18af&quot; } }
+</code></pre>
+<p>Операция <code>Query</code> читает данные, <code>Mutation</code> запускает изменение. <code>Subscription</code> организует поток результатов. Слово «подписка» здесь означает сразу три разные вещи. <code>follow</code> — действие пользователя, <code>Subscription</code> в Prisma — отдельная бизнес-сущность, <code>subscription</code> в GraphQL — вид операции. В приложении обновления сейчас приходят по Socket.IO. Чтобы использовать GraphQL-подписки, нужны отдельное поле корневого типа Subscription и поддерживаемый клиентом и сервером транспорт.</p>
+<p><strong>Упражнение.</strong> Добавь в схему тип <code>FollowEvent</code> с <code>channelId: ID!</code> и <code>followersCount: Int!</code>, затем <code>type Subscription { followed(channelId: ID!): FollowEvent! }</code>. Поясни, почему запрос <code>subscription</code> не создаёт строку в <code>follows</code>.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-11"><h2>11. GraphQL в Nest и React</h2>
+<h3>Schema-first и code-first</h3>
+<p>В schema-first источником контракта служит SDL из главы 10. В code-first схему строят по TypeScript-классам и декораторам. Выбери один источник истины. Ниже показан <strong>фрагмент schema-first</strong>. Обозначения <code>Query</code>, <code>Args</code>, <code>Resolver</code> берутся из <code>@nestjs/graphql</code>, <code>Inject</code> и <code>BadRequestException</code> из <code>@nestjs/common</code>.</p>
+<p>Для полноценного отдельного стенда понадобятся интеграция Nest с GraphQL, выбранный драйвер, серверный адаптер и runtime GraphQL. Их нет в текущем backend. Для Apollo в schema-first конфигурация задаёт <code>driver: ApolloDriver</code> и <code>typePaths</code> с путями к SDL. В code-first вместо этого используют <code>autoSchemaFile</code>. <code>forRootAsync</code> нужен, если параметры собираются фабрикой через DI, например из <code>ConfigService</code>.</p>
+<pre><code class="language-ts">@Resolver()
+export class CatalogResolver {
+  constructor(@Inject(IDataServices) private readonly data: IDataServices) {}
+
+  @Query(&#39;tags&#39;)
+  async tags(
+    @Args(&#39;kinds&#39;) kinds: TagKind[],
+    @Args(&#39;limit&#39;) limit: number,
+  ) {
+    if (!kinds.length || !Number.isInteger(limit) || limit &lt; 1 || limit &gt; 200) {
+      throw new BadRequestException(&#39;Проверьте виды тегов и размер страницы&#39;);
+    }
+    const tags = await this.data.tag.list({ kinds, limit });
+    return tags.map(TagTransformer.toResponse);
+  }
+}
+</code></pre>
+<p>В модуле зарегистрируй резолвер в <code>providers</code> и импортируй модуль, экспортирующий <code>IDataServices</code>. В этом примере <code>TagKind</code> соответствует перечислению Prisma. Если в SDL появился новый вариант, потребуется обновить преобразование на границе.</p>
+<p>Для мутации резолвер получает пользователя из проверенного контекста запроса и передаёт <code>userId</code> и <code>channelId</code> в <code>FollowUseCase.follow</code>. Контекст GraphQL извлекается иначе, чем в HTTP-контроллере. Проверь адаптацию guard и обработку исключений. Не дублируй правило запрета подписки на свой канал в двух местах.</p>
+<h3>Что меняется на стороне React</h3>
+<p>Пусть отдельный учебный сервер принимает POST на <code>/graphql</code>. Для чтения можно использовать существующий HTTP-клиент, а сопоставление ответа оставить в сервисе. Для такого контракта тип полного <code>Tag</code> был бы ошибкой — на экране есть только два поля.</p>
+<pre><code class="language-ts">import { api } from &#39;@services/api/api&#39;;
+import type { Tag, TagKind } from &#39;@models/tag&#39;;
+
+type TagCard = Pick&lt;Tag, &#39;id&#39; | &#39;title&#39;&gt;;
+type CatalogResult = {
+  data?: { items: TagCard[] } | null;
+  errors?: { message: string }[];
+};
+
+const query = `query Catalog($kinds: [TagKind!]!, $limit: Int! = 20) {
+  items: tags(kinds: $kinds, limit: $limit) { id title }
+}`;
+
+export async function listCards(kinds: TagKind[]): Promise&lt;TagCard[]&gt; {
+  const { data: result } = await api.post&lt;CatalogResult&gt;(&#39;/graphql&#39;, {
+    operationName: &#39;Catalog&#39;,
+    query,
+    variables: { kinds, limit: 200 },
+  });
+  if (result.errors?.length || !result.data) {
+    throw new Error(&#39;Не удалось получить категории&#39;);
+  }
+  return result.data.items;
+}
+</code></pre>
+<p>В <code>LearnTagsPage</code> замени загрузчик на <code>() =&gt; listCards([&#39;CATEGORY&#39;])</code> и убери неиспользуемый импорт <code>TagService</code>. Остальная часть компонента продолжит читать <code>tag.id</code> и <code>tag.title</code>. Если попытаешься вывести <code>tag.imageUrl</code>, TypeScript подскажет, что такого поля нет в <code>TagCard</code>. Обновлять нужно одновременно выборку и тип.</p>
+<p>Здесь два уровня <code>data</code>. Внешний — тело ответа Axios, внутренний — результат GraphQL. Даже при успешном HTTP-обмене тело может содержать <code>errors</code>. Для этого экрана мы решили отклонять ответ с любой ошибкой. Для дашборда из независимых виджетов можно показывать доступные данные и ошибку конкретного блока. Учитывай распространение <code>null</code> до ближайшего nullable-поля.</p>
+<h3>N+1 на примере каналов</h3>
+<p>Представь развитие схемы с полем <code>channels { id streamer { username } }</code>. Один запрос получает 20 каналов, затем резолвер <code>streamer</code> делает запрос для каждого. Получается 21 обращение к БД при одном HTTP-запросе.</p>
+<ol>
+<li>Если заранее известно, что нужен владелец, загрузи необходимую связь при чтении каналов. Проверь фактическое число запросов по журналу учебной БД.</li>
+<li>Если поля собираются независимо, сгруппируй идентификаторы владельцев в один пакет, получи их через <code>WHERE id IN (…)</code>, построй Map.</li>
+<li>Верни результаты в порядке входных ключей. Для входа <code>[B, A, B, C]</code> и строк <code>[A, B]</code> ожидается <code>[B, A, B, null]</code>. Определи, разрешает ли схема отсутствие владельца.</li>
+<li>Ограничивай кеш пакетов рамками одного запроса и контекста доступа. Проверяй права на возвращаемые объекты и поля. Задавай предел страницы и допустимую стоимость вложенных операций.</li>
+</ol>
+<p><strong>Что проверить перед выбором GraphQL.</strong> Сколько экранов действительно требуют разную форму ответа? Как меняется число запросов к БД? Можно ли оставить <code>GET /tags</code> для простого каталога? Оптимизация количества полей в JSON сама по себе не сокращает число SQL-запросов.</p>
+<p>Материалы к главам — <a href="https://graphql.org/learn/queries/">операции GraphQL</a>, <a href="https://docs.nestjs.com/graphql/quick-start">настройка Nest</a>, <a href="https://docs.nestjs.com/graphql/resolvers">резолверы Nest</a>, <a href="https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html">рекомендации OWASP для GraphQL</a>.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-12"><h2>12. Подписка на канал от кнопки до сокета</h2>
+<p>Теперь вернёмся к вопросу в начале. Открой <code>composables/useChannelPage.ts</code>. Пока запрос выполняется, <code>isFollowBusy</code> не даёт обработчику запустить второе действие. Этого удобно добиться в UI, но у одного зрителя могут быть открыты две вкладки. Окончательную гарантию даёт БД.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Этап</th>
+<th>Что происходит</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>React</td>
+<td><code>toggleFollow</code> выбирает <code>ChannelService.follow</code> либо <code>unfollow</code></td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td><code>POST</code> или <code>DELETE /channel/:channelId/follow</code></td>
+</tr>
+<tr>
+<td>Nest</td>
+<td><code>SessionGuard</code> и <code>@CurrentUserId()</code> дают контекст, <code>ParseUUIDPipe</code> проверяет id</td>
+</tr>
+<tr>
+<td>Сценарий</td>
+<td>При добавлении <code>FollowUseCase</code> проверяет лимит, доступность канала и владельца</td>
+</tr>
+<tr>
+<td>База</td>
+<td><code>PrismaFollowRepository</code> возвращает признак создания связи</td>
+</tr>
+<tr>
+<td>Ответ</td>
+<td><code>{ isFollowing, followersCount }</code> обновляет экран, <code>fetchFollows()</code> обновляет боковую панель</td>
+</tr>
+<tr>
+<td>Событие</td>
+<td>Для новой связи при найденном пользователе комната получает <code>follow</code></td>
+</tr>
+</tbody></table></div>
+<pre><code class="language-ts">async follow(userId: string, channelId: string): Promise&lt;boolean&gt; {
+  // skipDuplicates вместо find+create: два параллельных клика не дадут гонку.
+  const { count } = await this.prisma.follow.createMany({
+    data: [{ userId, channelId }],
+    skipDuplicates: true,
+  });
+  return count &gt; 0;
+}
+</code></pre>
+<p>При двух одновременных запросах проверка «есть ли строка?» могла бы дважды ответить «нет». Ограничение составного ключа и <code>skipDuplicates</code> разрешают этот конфликт при вставке. Одна операция создаст строку, другая получит <code>count = 0</code>. Повторный POST даёт тот же итог для связи. Счётчик может измениться из-за других зрителей.</p>
+<h3>Почему счётчик может застрять</h3>
+<p>В текущем <code>useChannelPage</code> итоговое число вычисляют через <code>Math.max</code> для локального результата и состояния комнаты. Пусть в комнате 12 подписчиков. После выхода одного человека HTTP возвращает 11. Если в Redux осталось 12, <code>Math.max(11, 12)</code> вернёт 12. В <code>FollowUseCase.unfollow</code> нет симметричного оповещения комнаты.</p>
+<p><strong>Задача на проектирование.</strong> Предложи способ сохранить правильное число после уменьшения. Самый простой вариант — после изменения заново получить актуальный снимок и заменить старое значение в общем состоянии. Для нескольких вкладок можно ввести единое событие изменения счётчика с версией. Принимать следует более новую версию, какое бы число она ни содержала. Это предложение по доработке, исходники оставлены без изменений.</p>
+<p><strong>Контрольный пример.</strong> Получили <code>v7 → 12</code>, <code>v9 → 11</code>, <code>v8 → 13</code>. Итог — 11. Максимум по числу даст 13. Последнее по времени доставки тоже даст 13. Нужен порядок изменений на сервере.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-13"><h2>13. Чат, Socket.IO и видеопоток</h2>
+<h3>Жизненный цикл комнаты</h3>
+<p>При входе <code>composables/useWatchChannel.ts</code> регистрирует текущий канал и присоединяется к комнате. При смене <code>channelId</code> очистка эффекта покидает предыдущую комнату. Общее соединение принадлежит приложению. Уход с одной страницы не должен снимать подписки других экранов.</p>
+<pre><code class="language-ts">export const useWatchChannel = (channelId: string | null): void =&gt; {
+    const dispatch = useAppDispatch();
+
+    useEffect(() =&gt; {
+        if (channelId === null) {
+            return undefined;
+        }
+        dispatch(channelChanged(channelId));
+        joinChannel(channelId);
+        return () =&gt; leaveChannel();
+    }, [channelId, dispatch]);
+};
+</code></pre>
+<p>Контракт сервера — <code>src/core/events/events.ts</code>. Клиентская сторона — <code>lib/socket/socket.events.ts</code>, <code>models/realtime.ts</code>, <code>store/socket/eventMap.ts</code> и <code>store/socket/registerSocketListeners.ts</code>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Направление</th>
+<th>Имя</th>
+<th>Поля</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Клиент → сервер</td>
+<td><code>join_channel</code>, <code>leave_channel</code></td>
+<td><code>channelId</code></td>
+</tr>
+<tr>
+<td>Клиент → сервер</td>
+<td><code>chat_send</code></td>
+<td><code>channelId</code>, <code>text</code></td>
+</tr>
+<tr>
+<td>Сервер → клиент</td>
+<td><code>chat_message</code></td>
+<td><code>id</code>, <code>channelId</code>, <code>userId</code>, <code>username</code>, <code>text</code>, <code>createdAt</code></td>
+</tr>
+<tr>
+<td>Сервер → клиент</td>
+<td><code>follow</code></td>
+<td><code>channelId</code>, <code>userId</code>, <code>username</code>, <code>followersCount</code></td>
+</tr>
+</tbody></table></div>
+<p>Проверь границы каждого этапа. <code>useChat</code> очищает текст после отправки. <code>ChatGateway</code> читает пользователя и комнату из контекста соединения. <code>ChatUseCase</code> обрабатывает текст, проверяет ограничения, сохраняет сообщение и отправляет событие. <code>eventMap</code> вызывает <code>messageReceived</code> для получателя и для отправителя. Если добавить текст в массив ещё и по нажатию Enter, отправитель рискует увидеть дубль.</p>
+<p>История читается через <code>GET /channel/:channelId/chat</code>. Для получения признака <code>hasMore</code> сервер запрашивает на одну запись больше размера страницы. Когда одновременно идут история и живые события, нужно уметь узнать одно сообщение в двух ответах. В изученной реализации событие получает <code>randomUUID()</code> отдельно после записи. Перед дедупликацией сравни его с id сохранённой строки. Надёжный контракт возвращал бы id и время из результата сохранения.</p>
+<p><strong>Проверка.</strong> Перейди по маршруту A → B → A в учебном интерфейсе. Одна новая реплика должна появиться один раз. Для очистки пары <code>socket.on(event, handler)</code> нужен <code>socket.off(event, handler)</code> с той же функцией.</p>
+<h3>Как доходит видео</h3>
+<pre><code class="language-text">OBS → RTMP → MediaMTX → HLS-манифест → сегменты → video
+               │
+               ├─ POST /stream/auth
+               ├─ POST /stream/hooks/ready
+               └─ POST /stream/hooks/not-ready
+</code></pre>
+<p>В Nest находится управление состоянием эфира, в MediaMTX — передача медиаданных. В <code>STREAM.md</code> сервера и <code>mediamtx.yml</code> описана локальная схема. События готовности обновляют <code>isLive</code>, периодическая сверка помогает восстановить состояние после пропущенного уведомления.</p>
+<p>В React открой <code>lib/media/media.config.ts</code> и <code>composables/useHlsPlayer.ts</code>. Адрес плейлиста строится как <code>/{channelId}/index.m3u8</code> относительно HLS-хоста. Запрос манифеста и загрузка сегментов происходят отдельно. Первая попытка может получить 404, пока манифест готовится. Для повторов задержка растёт до пяти секунд. При смене канала нужно очистить таймеры и вызвать <code>destroy()</code> для старого экземпляра Hls.</p>
+<p><strong>Практика без трансляции.</strong> Нарисуй состояния <code>idle → loading → playing</code>, добавь <code>offline</code> и <code>error</code>. Объясни, откуда может взяться ситуация «чат работает, видео нет». Чат использует другое соединение, а признак <code>isLive</code> не гарантирует, что браузер уже загрузил плейлист.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-14"><h2>14. Vue и Pinia на примере реферального кабинета</h2>
+<p>Для сравнения открой <code>refferal-program/refferal-project</code>. Здесь другая задача — партнёр хочет увидеть, какие ссылки приносят регистрации. Разберём два источника данных, которые легко спутать.</p>
+<pre><code class="language-text">src/router/router.ts → / → src/pages/DashBoard.vue
+  onMounted → userStore.init()
+    ├─ partnerService.getPartnerLinks() → linksData
+    └─ statisticsStore.loadStatistics(&#39;month&#39;) → monthlyData
+                                              → ActivityChart.vue
+</code></pre>
+<p><code>src/api/service/partner.service.ts</code> вызывает <code>GET partner-program/partners/{partnerId}/link/referrals</code> и извлекает <code>response.data.items</code>. Метод <code>getMonthlyStats</code> из <code>src/api/service/statistic.service.ts</code> обращается к <code>partner-program/statistics/month</code> с параметрами <code>linkId</code>, <code>year</code>, <code>partnerId</code>, когда они заданы. Базовый URL устанавливает <code>src/plugins/axios/instance.ts</code>.</p>
+<h3>Локальный фильтр и серверный отчёт</h3>
+<p>Открой <code>src/pages/DashBoard.vue</code>. В <code>filteredLinks</code> строка поиска сравнивается с URL и названием, а месяц — с префиксом <code>createdAt</code>. Значит, выбор января показывает ссылки, <strong>созданные в январе</strong>. Он не отвечает на вопрос «сколько переходов в январе получили все ссылки?». Ссылка за декабрь могла принести январские регистрации.</p>
+<p>В <code>src/components/UI/ActivityChart.vue</code> изменения периода и ссылки приводят к загрузке статистики. При отладке считай вызовы из <code>userStore.init</code> и самого графика отдельно. У двух одинаковых запросов могут быть два разных инициатора.</p>
+<h3>Задание на вычисляемые значения</h3>
+<p>Воспроизведём часть логики <code>src/stores/user.ts</code> на маленьком массиве.</p>
+<pre><code class="language-ts">import { computed, ref } from &#39;vue&#39;;
+
+const links = ref([
+  { name: &#39;Пост&#39;, views: 100, registrations: 10 },
+  { name: &#39;Письмо&#39;, views: 10, registrations: 5 },
+]);
+
+const conversion = computed(() =&gt; {
+  const views = links.value.reduce((sum, item) =&gt; sum + item.views, 0);
+  const registrations = links.value.reduce((sum, item) =&gt; sum + item.registrations, 0);
+  return views === 0 ? 0 : Number((100 * registrations / views).toFixed(1));
+});
+
+console.log(conversion.value); // 13.6
+</code></pre>
+<p>Почему не 30%? У первой ссылки конверсия 10%, у второй — 50%, но объём трафика разный. Общая конверсия равна <code>15 / 110 × 100</code>. Чтобы посчитать её только для видимых строк, замени исходный массив на <code>filteredLinks.value</code> в обоих вычислениях. Не меняй смысл метрики без уточнения подписи карточки.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Задача</th>
+<th>React</th>
+<th>Vue</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Поле поиска</td>
+<td><code>useState</code></td>
+<td><code>ref</code> и <code>v-model</code></td>
+</tr>
+<tr>
+<td>Производный список</td>
+<td>Вычисление в рендере, при необходимости <code>useMemo</code></td>
+<td><code>computed</code></td>
+</tr>
+<tr>
+<td>Реакция на внешний ресурс</td>
+<td><code>useEffect</code> с очисткой</td>
+<td><code>watch</code> с очисткой, <code>onMounted</code> и <code>onUnmounted</code></td>
+</tr>
+<tr>
+<td>Общее состояние</td>
+<td>Redux Toolkit</td>
+<td>Pinia</td>
+</tr>
+<tr>
+<td>Идентичность строки</td>
+<td><code>key={link.id}</code></td>
+<td><code>:key=&quot;link.id&quot;</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Проверка.</strong> Замени значения просмотров и регистраций у обеих строк на ноль. Результат должен остаться числом. Отдельно реши с владельцем метрики, показывать 0% или «нет данных» при нуле просмотров.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-15"><h2>15. Проверки, сборка и выпуск</h2>
+<h3>Что проверять на каждом уровне</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Уровень</th>
+<th>Пример</th>
+<th>Наблюдаемый результат</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Функция</td>
+<td><code>parseFlag(&#39;false&#39;)</code></td>
+<td>Возвращает <code>false</code></td>
+</tr>
+<tr>
+<td>Use case</td>
+<td>Повторный follow при <code>isNew = false</code></td>
+<td>Метод отдаёт состояние, повторного события нет</td>
+</tr>
+<tr>
+<td>Репозиторий</td>
+<td>Две записи одной пары</td>
+<td>В таблице одна строка</td>
+</tr>
+<tr>
+<td>Контракт</td>
+<td><code>GET /tags?limit=201</code></td>
+<td>HTTP 400</td>
+</tr>
+<tr>
+<td>React</td>
+<td>Старый запрос завершился позже</td>
+<td>На экране данные нового ключа</td>
+</tr>
+<tr>
+<td>GraphQL, учебный стенд</td>
+<td>Ответ с <code>errors</code></td>
+<td>Экран показывает ошибку вместо ложного пустого списка</td>
+</tr>
+<tr>
+<td>Vue</td>
+<td>15 регистраций на 110 просмотров</td>
+<td>Конверсия 13,6%</td>
+</tr>
+</tbody></table></div>
+<p>В Nest подмени <code>IDataServices</code>, доставку событий и остальные внешние зависимости тестовыми объектами. Это позволит отдельно проверить, что решение отправить событие зависит от факта создания записи. Реальную уникальность подтверждай интеграционным тестом с отдельной PostgreSQL.</p>
+<h3>Команды из package.json</h3>
+<p>Выполняй каждую строку только из соответствующего приложения. Таблица описывает команды для разработки. Она не является отчётом об их запуске.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Проект</th>
+<th>Команды</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Nest</td>
+<td><code>npm test</code>, <code>npm run test:e2e</code>, <code>npm run build</code></td>
+</tr>
+<tr>
+<td>Next</td>
+<td><code>npm run typecheck</code>, <code>npm run lint</code>, <code>npm run build</code></td>
+</tr>
+<tr>
+<td>Vue</td>
+<td><code>npm run type-check</code>, <code>npm run lint</code>, <code>npm run build</code></td>
+</tr>
+</tbody></table></div>
+<p>У двух фронтендов нет скрипта <code>test</code>. В серверном проекте посмотри, какие файлы ищет Jest. Если unit-набор пуст, <code>No tests found</code> означает отсутствие выполненных проверок. Файл <code>test/auth-flow.e2e-spec.ts</code> использует БД и Redis и удаляет служебные ключи лимитов при подготовке. Запускай его с изолированными тестовыми сервисами. При отладке регистрации проследи, как <code>FakeMailService</code> подменяет отправку письма.</p>
+<h3>Как собрать CI для этой системы</h3>
+<ol>
+<li>Воспроизвести окружение из lock-файла отдельно для каждого приложения. Не пересылать локальный <code>.env</code> в артефакты сборки.</li>
+<li>Для Nest сгенерировать Prisma Client. Выполнить статические проверки без автоисправления и unit-тесты.</li>
+<li>Поднять одноразовую БД и Redis, применить миграции и выполнить e2e. Для интерфейсов запустить соответствующие команды проверки типов и линтера.</li>
+<li>Собрать приложения. Убедиться, что публичные адреса Next и Vite заданы до сборки. Проверить доступность API по адресу, который видит браузер пользователя.</li>
+<li>Перед выпуском проверить совместимость старого клиента и новой схемы. Сначала добавить и заполнить новое поле, затем перевести читателей, и только после этого убирать старое.</li>
+<li>После выпуска проверить каталог, вход, подписку и получение события на тестовой учётной записи. Для отката определить совместимый образ и версию схемы заранее.</li>
+</ol>
+<p>В сервере есть <code>Dockerfile</code>, <code>docker-compose.prod.yml</code> и <code>DEPLOY.md</code>. Сравни их с локальным Compose. В React и Vue есть <code>netlify.toml</code>. Отдельно проверь, куда ведут API, Socket.IO и HLS. Работающая главная страница говорит только о доступности этой страницы.</p>
+<h3>Что было в первоначальном плане</h3>
+<p>Для загрузки файлов в проекте есть S3-совместимое хранилище MinIO. Начни с <code>services/user.service.ts</code> на фронте и <code>POST /user/avatar</code> на сервере. Сравни отправку <code>FormData</code> с JSON и проверь, кто формирует multipart boundary. Ключ доступа к хранилищу остаётся на сервере.</p>
+<p>Kafka, Kubernetes и мобильное приложение были идеями для продолжения. Прежде чем добавлять их, сформулируй отдельную задачу. Например, для мобильного клиента сначала опиши контракт каталога, сессии и повторного подключения. Для фоновых событий определи, какая потеря события недопустима и как обработать повторную доставку.</p>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article><article id="lesson-16"><h2>16. Итоговая работа — поиск категорий</h2>
+<p><strong>Задача.</strong> На странице из главы 9 при вводе строки искать категории по всему серверному справочнику. Сохранить загрузку начального списка, показать пустой результат и ошибку отдельно. Новые серверные маршруты для REST-варианта не требуются.</p>
+<h3>Шаг 1. Уточнить границы API</h3>
+<p>Выполни два чтения на локальной учебной базе.</p>
+<pre><code class="language-bash">curl -i &#39;http://localhost:4000/tags?kind=CATEGORY&amp;limit=5&#39;
+curl -i &#39;http://localhost:4000/tags?kind=CATEGORY&amp;search=music&amp;limit=5&#39;
+</code></pre>
+<p>Проверяется <code>title</code>, а не <code>slug</code>. Если в справочнике заголовок «Музыка», поиск по <code>music</code> не обязан его вернуть. Для воспроизводимой проверки скопируй часть реального заголовка из первого ответа.</p>
+<h3>Шаг 2. Расширить сервис без поломки вызовов</h3>
+<p>Учебный вариант файла <code>services/tag.service.ts</code>. Новое поле необязательно, поэтому старые вызовы с одним аргументом сохраняются.</p>
+<pre><code class="language-ts">import { api } from &#39;@services/api/api&#39;;
+import type { Tag, TagKind } from &#39;@models/tag&#39;;
+
+export const TagService = {
+  async list(kinds: TagKind[], search = &#39;&#39;): Promise&lt;Tag[]&gt; {
+    const { data } = await api.get&lt;Tag[]&gt;(&#39;/tags&#39;, {
+      params: {
+        kind: kinds.length ? kinds.join(&#39;,&#39;) : undefined,
+        search: search.trim() || undefined,
+        limit: 200,
+      },
+    });
+    return data;
+  },
+};
+</code></pre>
+<p>Для пустого списка видов пример пропускает параметр <code>kind</code>, поэтому сервер сможет вернуть теги любого вида. Для нашего экрана передавай <code>[&#39;CATEGORY&#39;]</code>. До внедрения убедись, что такое поведение подходит остальным потребителям.</p>
+<h3>Шаг 3. Отделить текст ввода от отправляемого запроса</h3>
+<p>Создай учебный хук <code>composables/useCategorySearch.ts</code>. Пока человек печатает, значение поля обновляется сразу. Значение для запроса меняется через 300 мс после последней правки.</p>
+<pre><code class="language-ts">&#39;use client&#39;;
+
+import { useEffect, useState } from &#39;react&#39;;
+import { useFetch } from &#39;@composables/useFetch&#39;;
+import { TagService } from &#39;@services/tag.service&#39;;
+
+export function useCategorySearch() {
+  const [query, setQuery] = useState(&#39;&#39;);
+  const [term, setTerm] = useState(&#39;&#39;);
+
+  useEffect(() =&gt; {
+    const timer = setTimeout(() =&gt; setTerm(query.trim()), 300);
+    return () =&gt; clearTimeout(timer);
+  }, [query]);
+
+  const result = useFetch(
+    &#39;tags:CATEGORY:&#39; + term,
+    () =&gt; TagService.list([&#39;CATEGORY&#39;], term)
+  );
+  return { query, setQuery, waiting: query.trim() !== term, ...result };
+}
+</code></pre>
+<p>В <code>useFetch</code> смена ключа перезапускает запрос. Если добавишь переключатель вида, включи его в ключ. Иначе при неизменной строке поиска результат прошлого вида останется текущим.</p>
+<h3>Шаг 4. Оставить поле ввода на экране</h3>
+<p>В первой версии поиск был локальным, и ранний <code>return</code> при загрузке не мешал печатать. Теперь каждый новый запрос вызывает загрузку. Если вернуть только спиннер, браузер удалит поле ввода и потеряет фокус. Оставим форму на месте и заменим только область результатов.</p>
+<pre><code class="language-tsx">&#39;use client&#39;;
+
+import { useCategorySearch } from &#39;@composables/useCategorySearch&#39;;
+
+export default function CategorySearchPage() {
+  const { query, setQuery, data, waiting, isLoading, error, reload } =
+    useCategorySearch();
+  const busy = waiting || isLoading;
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Категории&lt;/h1&gt;
+      &lt;label&gt;Поиск по названию
+        &lt;input maxLength={50} value={query}
+          onChange={event =&gt; setQuery(event.target.value)} /&gt;
+      &lt;/label&gt;
+      &lt;button onClick={() =&gt; setQuery(&#39;&#39;)}&gt;Очистить&lt;/button&gt;
+      &lt;section aria-live=&quot;polite&quot; aria-busy={busy}&gt;
+        {busy ? &lt;p&gt;Ищем…&lt;/p&gt;
+          : error !== null ? &lt;p role=&quot;alert&quot;&gt;{error} &lt;button onClick={reload}&gt;Повторить&lt;/button&gt;&lt;/p&gt;
+          : !data?.length ? &lt;p&gt;{query.trim() ? &#39;Совпадений нет&#39; : &#39;Каталог пуст&#39;}&lt;/p&gt;
+          : &lt;ul&gt;{data.map(tag =&gt; &lt;li key={tag.id}&gt;{tag.title}&lt;/li&gt;)}&lt;/ul&gt;}
+      &lt;/section&gt;
+    &lt;/main&gt;
+  );
+}
+</code></pre>
+<h3>Приёмка</h3>
+<ul>
+<li><input type="checkbox"> При открытии видны только категории. Вход для чтения справочника не требуется.</li>
+<li><input type="checkbox"> Во время ввода фокус остаётся в поле поиска.</li>
+<li><input type="checkbox"> Если ввести три буквы с интервалом 100 мс, после начальной загрузки уходит один дополнительный запрос.</li>
+<li><input type="checkbox"> Если ответ на первую строку опоздал, он не перезаписывает второй результат.</li>
+<li><input type="checkbox"> Пробелы в начале и конце не меняют смысл запроса.</li>
+<li><input type="checkbox"> Пустой ответ, ошибка сети и ожидание выглядят по-разному.</li>
+<li><input type="checkbox"> Кнопка повтора повторяет текущую строку. Очистка возвращает каталог.</li>
+<li><input type="checkbox"> Старые вызовы в онбординге и настройках работают с одним аргументом.</li>
+<li><input type="checkbox"> На GraphQL-стенде для аналогичной функции добавлены аргумент <code>search</code>, переменная операции и передача фильтра в репозиторий. Исходная схема главы 10 поиска ещё не содержит.</li>
+</ul>
+<h3>Итоговая самопроверка</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Вопрос</th>
+<th>Короткий ответ</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Почему <code>limit</code> в query требует преобразования?</td>
+<td>В URL он передан текстом. DTO приводит его и проверяет границы.</td>
+</tr>
+<tr>
+<td>Где контролировать уникальность пары?</td>
+<td>В БД. Блокировка кнопки влияет только на один интерфейс.</td>
+</tr>
+<tr>
+<td>Почему пропадают каналы с нулём подписок?</td>
+<td>Из-за внутреннего соединения или фильтра правой стороны в <code>WHERE</code>.</td>
+</tr>
+<tr>
+<td>Чем отличаются <code>Tag</code> и <code>TagCard</code>?</td>
+<td>Первый описывает ответ REST-каталога, второй — конкретную выборку полей.</td>
+</tr>
+<tr>
+<td>Можно ли заменить выборку полей GraphQL на <code>SELECT *</code> без последствий?</td>
+<td>API может вернуть нужную форму, но БД и сервер прочтут лишние данные.</td>
+</tr>
+<tr>
+<td>Почему HTTP 200 не гарантирует готовую карточку?</td>
+<td>Нужно проверить тело, включая <code>errors</code> GraphQL и допустимые <code>null</code>.</td>
+</tr>
+<tr>
+<td>Что очищать при уходе с канала?</td>
+<td>Принадлежащие экрану комнату, таймеры, медиаресурсы и обработчики.</td>
+</tr>
+<tr>
+<td>Почему график за январь отличается от списка январских ссылок?</td>
+<td>Период активности и дата создания сущности — разные измерения.</td>
+</tr>
+</tbody></table></div>
+<h3>Куда смотреть дальше</h3>
+<ul>
+<li><a href="https://react.dev/learn/synchronizing-with-effects">React — синхронизация через эффекты</a> и локальное руководство Next в <code>node_modules/next/dist/docs/01-app/01-getting-started/</code>.</li>
+<li><a href="https://docs.nestjs.com/modules">Nest — модули</a> и <a href="https://docs.nestjs.com/fundamentals/dynamic-modules">динамические модули</a>.</li>
+<li><a href="https://www.postgresql.org/docs/15/tutorial.html">PostgreSQL — учебник</a> и <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">параметризация запросов</a>.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Evolution_of_HTTP">MDN — развитие HTTP</a> и <a href="https://vuejs.org/guide/essentials/computed.html">Vue — вычисляемые свойства</a>.</li>
+<li><a href="https://roadmap.sh/backend">Backend Roadmap</a> и <a href="https://roadmap.sh/frontend">Frontend Roadmap</a> для выбора следующей темы.</li>
+</ul>
+<label class="done"><input type="checkbox"> Глава пройдена</label></article></section></main>
+<script>
+const all=s=>[...document.querySelectorAll(s)],one=s=>document.querySelector(s)
+if(innerWidth<=900)one('details').open=false
+const boxes=all('main input'),links=all('nav a')
+function update(){
+const count=all('.done input:checked').length
+one('progress').value=count
+one('summary span').textContent=' · '+count+' из 16'
+}
+boxes.forEach((box,i)=>{
+box.disabled=false
+const key='fullstack16.v1.'+i
+try{box.checked=localStorage.getItem(key)==='1'}catch{}
+box.onchange=()=>{try{localStorage.setItem(key,box.checked?'1':'0')}catch{}update()}
+})
+update()
+all('pre').forEach(pre=>{
+const div=document.createElement('div'),btn=document.createElement('button')
+div.className='snippet';pre.replaceWith(div);div.append(pre,btn)
+btn.textContent='Копировать'
+btn.onclick=async()=>{try{await navigator.clipboard.writeText(pre.textContent);btn.textContent='Скопировано'}catch{const range=document.createRange();range.selectNodeContents(pre);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);btn.textContent='Выделено'}setTimeout(()=>btn.textContent='Копировать',1800)}
+})
+const chapters=all('article')
+function focusChapter(){const i=chapters.findLastIndex(a=>a.getBoundingClientRect().top<innerHeight*.28);links.forEach((a,j)=>a.classList.toggle('active',j===i))}
+addEventListener('scroll',focusChapter,{passive:true});focusChapter()
+</script></html>
